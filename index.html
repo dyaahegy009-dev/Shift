@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B0B0D">
+<meta name="description" content="Shift — نظام مبيعات ومخزون وحسابات لمحل زيوت السيارات.">
+<title>Shift | نظام مبيعات ومخزون زيوت السيارات</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- ============ gate ============ -->
+<div id="gate" class="gate">
+  <div class="gate-card">
+    <div class="gate-logo" id="gateLogo"><span>SHIFT</span></div>
+    <h1 class="gate-title">نظام <span>Shift</span> للمبيعات</h1>
+    <p class="gate-sub">مبيعات · مخزون · ورش · تقفيلة يومية</p>
+    <div id="gateBody">
+      <button id="btnSignIn" class="btn btn-lg btn-block">الدخول بحساب جوجل</button>
+      <p class="gate-note">الصفحة دي لصاحب المحل فقط. الدخول بحساب جوجل المسجّل.</p>
+      <a class="gate-demo" href="?demo=1">جرّب النظام ببيانات تجريبية</a>
+    </div>
+    <p id="gateMsg" class="gate-msg"></p>
+  </div>
+  <div class="gate-stripe"></div>
+</div>
+
+<!-- ============ app ============ -->
+<div id="app" class="app" hidden>
+  <header class="top">
+    <div class="brand">
+      <div class="logo-slot" id="logoSB"><span>SHIFT</span></div>
+      <div class="brand-txt">
+        <b id="shopName">Shift</b>
+        <small id="shopTag">زيوت وخدمة سيارات</small>
+      </div>
+    </div>
+    <div class="top-right">
+      <span id="demoBadge" class="demo-badge" hidden>وضع تجريبي</span>
+      <span id="who" class="who"></span>
+    </div>
+  </header>
+  <nav id="nav" class="tabs"></nav>
+  <main id="view" class="view"></main>
+</div>
+
+<dialog id="dlg" class="dlg"></dialog>
+<div id="toast" class="toast"></div>
+<div id="printArea" class="print-area"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="fb.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
