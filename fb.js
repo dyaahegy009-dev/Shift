@@ -1,0 +1,1 @@
+window.FB_CONFIG={apiKey:"AIzaSyDVwtffgCwPjVbFZuxZMCouGDcVkG2WKko",authDomain:"el-tawheed-ec8a5.firebaseapp.com",projectId:"el-tawheed-ec8a5",storageBucket:"el-tawheed-ec8a5.firebasestorage.app",messagingSenderId:"179413411197",appId:"1:179413411197:web:c806ee87144bcdc9d39814"};
