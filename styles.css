@@ -115,7 +115,7 @@ label.fld > span i{color:var(--red);font-style:normal}
 .cart-h .c{font-family:var(--num);font-size:12px;background:var(--red);padding:0 7px;border-radius:10px;margin-inline-start:4px}
 .cart-toggle{display:none;background:none;border:1px solid #4A4B50;color:#fff;font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:3px}
 .cart-list{max-height:min(46vh,340px);overflow:auto;padding:6px 8px}
-.cart-row{display:grid;grid-template-columns:1fr auto;gap:4px 8px;padding:8px 4px;border-bottom:1px dashed var(--line)}
+.cart-row{display:grid;grid-template-columns:1fr auto;gap:6px 8px;padding:8px 4px;border-bottom:1px dashed var(--line);align-items:center}
 .cart-row .cn{font-size:13px;font-weight:700;line-height:1.3}
 .cart-row .cm{font-size:11px;color:var(--muted)}
 .cart-row .ct{font-family:var(--num);font-weight:700;font-size:15px}
@@ -251,3 +251,7 @@ table.tbl .muted{color:var(--muted);font-size:12px}
   table.tbl{font-size:12.5px}
   table.tbl th,table.tbl td{padding:7px 7px}
 }
+
+/* cart row polish */
+.cart-row .qty{justify-self:start;width:max-content}
+.cart-row .link-btn{justify-self:end;align-self:center}
