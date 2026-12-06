@@ -331,47 +331,75 @@
     if (S.scanStop) { try { S.scanStop(); } catch (e) {} S.scanStop = null; }
     if (S.scanStream) { try { S.scanStream.getTracks().forEach(function (tr) { tr.stop(); }); } catch (e) {} S.scanStream = null; }
   }
+  function loadScript(src) {
+    return new Promise(function (res, rej) {
+      var ex = document.querySelector('script[data-src="' + src + '"]');
+      if (ex) { if (ex.getAttribute('data-ok')) res(); else { ex.addEventListener('load', res); ex.addEventListener('error', rej); } return; }
+      var el = document.createElement('script');
+      el.src = src; el.async = true; el.setAttribute('data-src', src);
+      el.onload = function () { el.setAttribute('data-ok', '1'); res(); };
+      el.onerror = function () { rej(new Error('load failed')); };
+      document.head.appendChild(el);
+    });
+  }
+  var ZXING_URL = 'https://cdn.jsdelivr.net/npm/@zxing/library@0.21.3/umd/index.min.js';
+  function onScannedCode(code) {
+    code = String(code || '').trim();
+    if (!code) return;
+    stopScan();
+    var p = findByCode(code);
+    if (p) { closeDialog(); addToCart(p.id); toast('تمت إضافة ' + p.name); return; }
+    closeDialog();
+    var bc = $('#bc');
+    if (bc) { bc.value = code; bc.focus(); }
+    toast('باركود ' + code + ' مش متسجل على أي صنف', 1);
+  }
   function scanDialog() {
-    var supported = !!(window.BarcodeDetector && navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
-    var body = '<div class="note blue" style="margin-bottom:10px">وجّه كاميرا الموبايل على الباركود. لو الكاميرا مش متاحة اكتب الباركود تحت أو في خانة الكاشير.</div>'
-      + '<div class="scan-box"><video id="scanVid" playsinline muted></video><div class="scan-frame"></div></div>'
-      + '<div class="hint" id="scanMsg" style="text-align:center;margin-top:8px">' + (supported ? 'جاري تشغيل الكاميرا…' : 'المتصفح ده مش بيدعم قراءة الباركود بالكاميرا — استخدم خانة الباركود.') + '</div>'
+    var cam = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+    var native = !!window.BarcodeDetector;
+    var body = '<div class="note blue" style="margin-bottom:10px">وجّه كاميرا الموبايل على الباركود — أو اكتب الكود تحت.</div>'
+      + (cam ? '<div class="scan-box"><video id="scanVid" playsinline muted></video><div class="scan-frame"></div></div>' : '')
+      + '<div class="hint" id="scanMsg" style="text-align:center;margin-top:8px">' + (cam ? 'جاري تشغيل الكاميرا…' : 'المتصفح مش بيدعم الكاميرا هنا — اكتب الباركود تحت أو في خانة الكاشير.') + '</div>'
       + '<label class="fld" style="margin-top:12px"><span>أو اكتب الباركود</span><input class="inp num" id="scanManual" inputmode="numeric" dir="ltr" placeholder="باركود"></label>';
     openDialog('مسح باركود', body, '<button class="btn" data-act="scan-manual">إضافة للسلة</button><button class="btn ghost" data-act="close-dlg">إغلاق</button>');
-    if (!supported) return;
+    if (!cam) return;
     var video = $('#scanVid'), msg = $('#scanMsg');
-    navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
-      S.scanStream = stream;
-      video.srcObject = stream;
-      return video.play();
-    }).then(function () {
-      var det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] });
-      if (msg) msg.textContent = 'جاري القراءة…';
-      var stop = false;
-      S.scanStop = function () { stop = true; };
-      (function loop() {
-        if (stop) return;
-        det.detect(video).then(function (codes) {
+    function fail() {
+      if (msg) msg.textContent = 'مش قادر أفتح الكاميرا. اسمح للموقع بالكاميرا أو اكتب الباركود تحت.';
+      var box = document.querySelector('.scan-box');
+      if (box) box.style.display = 'none';
+    }
+    if (native) {
+      navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false }).then(function (stream) {
+        S.scanStream = stream;
+        video.srcObject = stream;
+        return video.play();
+      }).then(function () {
+        var det = new window.BarcodeDetector({ formats: ['ean_13', 'ean_8', 'upc_a', 'upc_e', 'code_128', 'code_39', 'itf', 'qr_code'] });
+        if (msg) msg.textContent = 'جاري القراءة…';
+        var stop = false;
+        S.scanStop = function () { stop = true; };
+        (function loop() {
           if (stop) return;
-          if (codes && codes.length) {
-            var code = codes[0].rawValue || '';
-            stopScan();
-            var p = findByCode(code);
-            if (p) { closeDialog(); addToCart(p.id); toast('تمت إضافة ' + p.name); }
-            else {
-              closeDialog();
-              var bc = $('#bc');
-              if (bc) { bc.value = code; bc.focus(); }
-              toast('باركود ' + code + ' مش متسجل على أي صنف', 1);
-            }
-            return;
-          }
-          setTimeout(loop, 220);
-        }).catch(function () { if (!stop) setTimeout(loop, 400); });
-      })();
-    }).catch(function () {
-      if (msg) msg.textContent = 'مش قادر أفتح الكاميرا. اسمح للموقع بالكاميرا أو اكتب الباركود.';
-    });
+          det.detect(video).then(function (codes) {
+            if (stop) return;
+            if (codes && codes.length) { onScannedCode(codes[0].rawValue || ''); return; }
+            setTimeout(loop, 220);
+          }).catch(function () { if (!stop) setTimeout(loop, 400); });
+        })();
+      }).catch(fail);
+      return;
+    }
+    /* Browsers without BarcodeDetector (iPhone/Safari): load the ZXing decoder on demand */
+    loadScript(ZXING_URL).then(function () {
+      if (!window.ZXing || !window.ZXing.BrowserMultiFormatReader) throw new Error('zxing missing');
+      if (msg) msg.textContent = 'جاري القراءة…';
+      var reader = new window.ZXing.BrowserMultiFormatReader();
+      S.scanStop = function () { try { reader.reset(); } catch (e) {} };
+      return reader.decodeFromConstraints({ video: { facingMode: { ideal: 'environment' } }, audio: false }, video, function (res) {
+        if (res) onScannedCode(res.getText());
+      });
+    }).catch(fail);
   }
 
   function checkout(pay) {
